@@ -1,0 +1,74 @@
+{{define "title"}}{{.DisplayTitle}} — gopaste{{end}}
+
+{{define "head_extra"}}{{if .IsPrivate}}<meta name="robots" content="noindex, nofollow">{{end}}{{end}}
+
+{{define "content"}}
+<div class="container">
+  <header class="site-header">
+    <div class="logo"><a href="/">gopaste</a></div>
+    <span class="tagline">share code instantly</span>
+  </header>
+
+  <div class="paste-container">
+    <div class="paste-meta-bar">
+      <div class="paste-meta-left">
+        <span class="paste-title">{{.DisplayTitle}}</span>
+        <span class="badge badge-lang">{{.LanguageBadge}}</span>
+        <span class="badge badge-expiry">{{.ExpiryBadge}}</span>
+        <span class="meta-item">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm7.5-3.5a.5.5 0 0 1 .5.5v3.793l2.146 2.147a.5.5 0 0 1-.708.707l-2.5-2.5A.5.5 0 0 1 7 9V5a.5.5 0 0 1 .5-.5z"/></svg>
+          {{.FormattedDate}}
+        </span>
+        <span class="meta-item">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/><path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/></svg>
+          {{.Views}}
+        </span>
+      </div>
+      <div class="paste-meta-right">
+        <button class="btn btn-ghost" id="copy-btn" onclick="copyContent()">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/></svg>
+          Copy
+        </button>
+        <a href="/p/{{.Slug}}/raw" class="btn btn-ghost">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5h-2z"/></svg>
+          Raw
+        </a>
+        <a href="/" class="btn btn-ghost">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2z"/></svg>
+          New paste
+        </a>
+      </div>
+    </div>
+
+    <div class="code-wrapper">
+      <pre><code class="language-{{.Language}} hljs">{{.Content}}</code></pre>
+    </div>
+  </div>
+</div>
+
+<div id="paste-content" hidden>{{.Content}}</div>
+{{end}}
+
+{{define "scripts"}}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('pre code').forEach(function(block) {
+      hljs.highlightElement(block);
+    });
+  });
+
+  function copyContent() {
+    const content = document.getElementById('paste-content').textContent;
+    navigator.clipboard.writeText(content).then(function() {
+      const btn = document.getElementById('copy-btn');
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/></svg> Copied!';
+      btn.classList.add('btn-success');
+      setTimeout(function() {
+        btn.innerHTML = orig;
+        btn.classList.remove('btn-success');
+      }, 2000);
+    });
+  }
+</script>
+{{end}}
